@@ -33,7 +33,7 @@ app.use(cors());
 // );
 
 app.get('/', (request, response) => {
-  return response.status(200).send('Welcome To MERN Stack Tutorial');
+  return response.status(200).send('به فروشگاه کتاب خوش آمدید');
 });
 
 app.get('/api/health', (request, response) => {
@@ -50,31 +50,34 @@ const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
 if (fs.existsSync(frontendDist)) {
   app.use(express.static(frontendDist));
 
-  // SPA fallback for client-side routes (React Router)
-  app.get(/^(?!\/books|\/api).*$/, (request, response) => {
+  // SPA fallback for client-side routes (React Router).
+  // API routes are declared before this middleware, so real API calls are
+  // already handled; anything left over (e.g. /books/details/:id) gets the SPA.
+  app.get(/^\/(?!api\/).*/, (request, response) => {
     return response.sendFile(path.join(frontendDist, 'index.html'));
   });
 }
 
 const startServer = () => {
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`App is listening to port: ${PORT}`);
+    console.log(`سرور روی پورت ${PORT} در حال اجراست`);
     console.log(
-      `Database: ${isMemoryStore() ? 'in-memory (MongoDB unavailable)' : mongoDBURL}`
+      `دیتابیس: ${isMemoryStore() ? 'حافظه‌ی موقت (MongoDB در دسترس نیست)' : mongoDBURL}`
     );
   });
 };
 
 const startWithMemoryStore = (reason) => {
-  console.log(`MongoDB unavailable (${reason}).`);
-  console.log('Starting with the in-memory data store instead.');
+  console.log(`دیتابیس MongoDB در دسترس نیست (${reason})`);
+  console.log('اجرای برنامه با حافظه‌ی موقت (in-memory)');
   enableMemoryStore();
   seedMemoryStore([
-    { title: 'The 48 Laws of Power', author: 'Robert Greene', publishYear: 1998 },
-    { title: 'Atomic Habits', author: 'James Clear', publishYear: 2018 },
-    { title: 'The Psychology of Money', author: 'Morgan Housel', publishYear: 2020 },
-    { title: 'Rich Dad Poor Dad', author: 'Robert T. Kiyosaki', publishYear: 1997 },
-    { title: 'Sapiens', author: 'Yuval Noah Harari', publishYear: 2011 },
+    { title: 'صد سال تنهایی', author: 'گابریل گارسیا مارکز', publishYear: 1967 },
+    { title: 'کیمیاگر', author: 'پائولو کوئیلو', publishYear: 1988 },
+    { title: 'بوف کور', author: 'صادق هدایت', publishYear: 1937 },
+    { title: 'کلیدر', author: 'محمود دولت‌آبادی', publishYear: 1984 },
+    { title: 'سووشون', author: 'سیمین دانشور', publishYear: 1969 },
+    { title: 'ملت عشق', author: 'الیف شافاک', publishYear: 2009 },
   ]);
   startServer();
 };
@@ -82,7 +85,7 @@ const startWithMemoryStore = (reason) => {
 mongoose
   .connect(mongoDBURL, { serverSelectionTimeoutMS: 5000 })
   .then(() => {
-    console.log('App connected to database');
+    console.log('اتصال به دیتابیس برقرار شد');
     startServer();
   })
   .catch((error) => {

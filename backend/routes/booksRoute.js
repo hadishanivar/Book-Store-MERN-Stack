@@ -12,7 +12,7 @@ router.post('/', async (request, response) => {
       !request.body.publishYear
     ) {
       return response.status(400).send({
-        message: 'Send all required fields: title, author, publishYear',
+        message: 'همه‌ی فیلدهای لازم را بفرستید: عنوان، نویسنده، سال انتشار',
       });
     }
     const newBook = {
@@ -68,7 +68,7 @@ router.put('/:id', async (request, response) => {
       !request.body.publishYear
     ) {
       return response.status(400).send({
-        message: 'Send all required fields: title, author, publishYear',
+        message: 'همه‌ی فیلدهای لازم را بفرستید: عنوان، نویسنده، سال انتشار',
       });
     }
 
@@ -77,10 +77,10 @@ router.put('/:id', async (request, response) => {
     const result = await books.updateById(id, request.body);
 
     if (!result) {
-      return response.status(404).json({ message: 'Book not found' });
+      return response.status(404).json({ message: 'کتاب پیدا نشد' });
     }
 
-    return response.status(200).send({ message: 'Book updated successfully' });
+    return response.status(200).send({ message: 'کتاب با موفقیت ویرایش شد' });
   } catch (error) {
     console.log(error.message);
     response.status(500).send({ message: error.message });
@@ -95,10 +95,10 @@ router.delete('/:id', async (request, response) => {
     const result = await books.deleteById(id);
 
     if (!result) {
-      return response.status(404).json({ message: 'Book not found' });
+      return response.status(404).json({ message: 'کتاب پیدا نشد' });
     }
 
-    return response.status(200).send({ message: 'Book deleted successfully' });
+    return response.status(200).send({ message: 'کتاب با موفقیت حذف شد' });
   } catch (error) {
     console.log(error.message);
     response.status(500).send({ message: error.message });

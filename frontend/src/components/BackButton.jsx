@@ -1,14 +1,15 @@
 import { Link } from 'react-router-dom';
-import { BsArrowLeft } from 'react-icons/bs';
+import { BsArrowRight } from 'react-icons/bs';
 
 const BackButton = ({ destination = '/' }) => {
   return (
     <div className='flex'>
       <Link
         to={destination}
-        className='bg-sky-800 text-white px-4 py-1 rounded-lg w-fit'
+        title='بازگشت'
+        className='bg-sky-800 hover:bg-sky-900 text-white px-4 py-2 rounded-lg w-fit transition'
       >
-        <BsArrowLeft className='text-2xl' />
+        <BsArrowRight className='text-2xl' />
       </Link>
     </div>
   );
