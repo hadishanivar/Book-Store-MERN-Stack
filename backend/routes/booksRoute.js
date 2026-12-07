@@ -1,5 +1,5 @@
 import express from 'express';
-import { Book } from '../models/bookModel.js';
+import { booksRepository as books } from '../data/booksRepository.js';
 
 const router = express.Router();
 
@@ -12,7 +12,7 @@ router.post('/', async (request, response) => {
       !request.body.publishYear
     ) {
       return response.status(400).send({
-        message: 'Send all required fields: title, author, publishYear',
+        message: 'همه‌ی فیلدهای لازم را بفرستید: عنوان، نویسنده، سال انتشار',
       });
     }
     const newBook = {
@@ -21,7 +21,7 @@ router.post('/', async (request, response) => {
       publishYear: request.body.publishYear,
     };
 
-    const book = await Book.create(newBook);
+    const book = await books.create(newBook);
 
     return response.status(201).send(book);
   } catch (error) {
@@ -33,11 +33,11 @@ router.post('/', async (request, response) => {
 // Route for Get All Books from database
 router.get('/', async (request, response) => {
   try {
-    const books = await Book.find({});
+    const allBooks = await books.findAll();
 
     return response.status(200).json({
-      count: books.length,
-      data: books,
+      count: allBooks.length,
+      data: allBooks,
     });
   } catch (error) {
     console.log(error.message);
@@ -50,7 +50,7 @@ router.get('/:id', async (request, response) => {
   try {
     const { id } = request.params;
 
-    const book = await Book.findById(id);
+    const book = await books.findById(id);
 
     return response.status(200).json(book);
   } catch (error) {
@@ -68,19 +68,19 @@ router.put('/:id', async (request, response) => {
       !request.body.publishYear
     ) {
       return response.status(400).send({
-        message: 'Send all required fields: title, author, publishYear',
+        message: 'همه‌ی فیلدهای لازم را بفرستید: عنوان، نویسنده، سال انتشار',
       });
     }
 
     const { id } = request.params;
 
-    const result = await Book.findByIdAndUpdate(id, request.body);
+    const result = await books.updateById(id, request.body);
 
     if (!result) {
-      return response.status(404).json({ message: 'Book not found' });
+      return response.status(404).json({ message: 'کتاب پیدا نشد' });
     }
 
-    return response.status(200).send({ message: 'Book updated successfully' });
+    return response.status(200).send({ message: 'کتاب با موفقیت ویرایش شد' });
   } catch (error) {
     console.log(error.message);
     response.status(500).send({ message: error.message });
@@ -92,13 +92,13 @@ router.delete('/:id', async (request, response) => {
   try {
     const { id } = request.params;
 
-    const result = await Book.findByIdAndDelete(id);
+    const result = await books.deleteById(id);
 
     if (!result) {
-      return response.status(404).json({ message: 'Book not found' });
+      return response.status(404).json({ message: 'کتاب پیدا نشد' });
     }
 
-    return response.status(200).send({ message: 'Book deleted successfully' });
+    return response.status(200).send({ message: 'کتاب با موفقیت حذف شد' });
   } catch (error) {
     console.log(error.message);
     response.status(500).send({ message: error.message });

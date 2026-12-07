@@ -1,8 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import { API_BASE } from '../config';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
 import BackButton from '../components/BackButton';
 import Spinner from '../components/Spinner';
+
+const dateFormatter = new Intl.DateTimeFormat('fa-IR', {
+  dateStyle: 'full',
+  timeStyle: 'short',
+});
+
+const formatDate = (value) => {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '—' : dateFormatter.format(date);
+};
 
 const ShowBook = () => {
   const [book, setBook] = useState({});
@@ -12,49 +24,50 @@ const ShowBook = () => {
   useEffect(() => {
     setLoading(true);
     axios
-      .get(`http://localhost:5555/books/${id}`)
+      .get(`${API_BASE}/books/${id}`)
       .then((response) => {
-        setBook(response.data);
+        setBook(response.data || {});
         setLoading(false);
       })
       .catch((error) => {
         console.log(error);
         setLoading(false);
       });
-  }, []);
+  }, [id]);
+
+  const rows = [
+    { label: 'شناسه', value: book._id },
+    { label: 'عنوان', value: book.title },
+    { label: 'نویسنده', value: book.author },
+    { label: 'سال انتشار', value: book.publishYear },
+    { label: 'زمان ایجاد', value: formatDate(book.createdAt) },
+    { label: 'آخرین ویرایش', value: formatDate(book.updatedAt) },
+  ];
 
   return (
-    <div className='p-4'>
+    <div className='p-4 max-w-3xl mx-auto'>
       <BackButton />
-      <h1 className='text-3xl my-4'>Show Book</h1>
+      <h1 className='text-3xl font-bold my-4'>جزئیات کتاب</h1>
+
       {loading ? (
         <Spinner />
       ) : (
-        <div className='flex flex-col border-2 border-sky-400 rounded-xl w-fit p-4'>
-          <div className='my-4'>
-            <span className='text-xl mr-4 text-gray-500'>Id</span>
-            <span>{book._id}</span>
-          </div>
-          <div className='my-4'>
-            <span className='text-xl mr-4 text-gray-500'>Title</span>
-            <span>{book.title}</span>
-          </div>
-          <div className='my-4'>
-            <span className='text-xl mr-4 text-gray-500'>Author</span>
-            <span>{book.author}</span>
-          </div>
-          <div className='my-4'>
-            <span className='text-xl mr-4 text-gray-500'>Publish Year</span>
-            <span>{book.publishYear}</span>
-          </div>
-          <div className='my-4'>
-            <span className='text-xl mr-4 text-gray-500'>Create Time</span>
-            <span>{new Date(book.createdAt).toString()}</span>
-          </div>
-          <div className='my-4'>
-            <span className='text-xl mr-4 text-gray-500'>Last Update Time</span>
-            <span>{new Date(book.updatedAt).toString()}</span>
-          </div>
+        <div className='flex flex-col border-2 border-sky-400 rounded-xl w-full p-6 bg-white'>
+          {rows.map((row) => (
+            <div
+              key={row.label}
+              className='flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 border-b border-gray-100 py-3 last:border-0'
+            >
+              <span className='text-lg text-gray-500 sm:w-40 shrink-0'>
+                {row.label}
+              </span>
+              <span className='break-all'>
+                {row.value === undefined || row.value === null || row.value === ''
+                  ? '—'
+                  : row.value}
+              </span>
+            </div>
+          ))}
         </div>
       )}
     </div>
